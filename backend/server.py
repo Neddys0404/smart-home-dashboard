@@ -120,7 +120,7 @@ bridge.set_credentials(settings["mqtt"].get("username", ""), settings["mqtt"].ge
 # Matches {base}/indoor/switches/{mac}/status for any base topic (or none).
 # Searched rather than anchored so a leading slash / multi-level base can't break it.
 SWITCH_STATUS_RE = re.compile(r"indoor/switches/(?P<mac>[^/]+)/status", re.I)
-HEARTBEAT_TIMEOUT = 3.0  # no status for this long -> device shown offline
+HEARTBEAT_TIMEOUT = 10.0  # no status for this long -> device shown offline
 SWITCH_OFFLINE, SWITCH_STATE = "switch-offline", "switch-state"
 
 
@@ -152,11 +152,13 @@ def _parse_status_payload(payload: str) -> list[bool] | None:
 
     The last comma-separated token that is 1-4 chars of 0/1 wins.
     Rightmost char = switch index 0 (LSB).
+    Device reports INVERTED logic (bit 1 = OFF), so bits are flipped here —
+    everything downstream sees true = ON.
     """
     for token in reversed([t.strip() for t in payload.split(",")]):
         if re.fullmatch(r"[01]{1,4}", token):
             value = int(token, 2)
-            return [bool((value >> i) & 1) for i in range(len(token))]
+            return [not bool((value >> i) & 1) for i in range(len(token))]
     return None
 
 
@@ -220,7 +222,8 @@ def apply_device_state(dev: dict, states: list[bool]) -> None:
     if dev.get("name") is None:
         raise HTTPException(409, f"Device '{dev['id']}' has no name yet — assign it in the Smart switches widget first")
     n = max(dev.get("gang_count", 1), len(states))
-    mask = sum(1 << i for i, on in enumerate(states) if on)
+    # Device expects INVERTED logic (bit 1 = OFF): flip logical states before masking.
+    mask = sum(1 << i for i, on in enumerate(states) if not on)
     try:
         bridge.publish(f"indoor/switches/{dev['id']}", format(mask, f"0{n}b"))
     except Exception as exc:  # broker down — still record intent
