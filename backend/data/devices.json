@@ -1,0 +1,40 @@
+[
+  {
+    "id": "a4cf0001aa",
+    "name": "Living room 4-gang",
+    "room": "Living room",
+    "type": "switch",
+    "last_seen": 1792953748.4695637,
+    "online": true,
+    "gang_count": 4,
+    "switch_names": [
+      "Ceiling fan",
+      "Lamp",
+      "TV",
+      "AC"
+    ],
+    "states": [
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  {
+    "id": "beef9",
+    "name": null,
+    "room": "Unassigned",
+    "type": "switch",
+    "last_seen": 1792953748.485336,
+    "online": true,
+    "gang_count": 2,
+    "switch_names": [
+      "Switch 1",
+      "Switch 2"
+    ],
+    "states": [
+      true,
+      false
+    ]
+  }
+]
