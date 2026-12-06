@@ -1,0 +1,12 @@
+# python
+__pycache__/
+*.pyc
+backend/pip/
+
+# node / build
+frontend/node_modules/
+frontend/dist/
+
+# local data with credentials / test backups
+backend/data/*.bak-test
+.env
