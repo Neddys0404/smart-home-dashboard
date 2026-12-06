@@ -270,6 +270,31 @@ class SceneIn(BaseModel):
 
 
 # ---------------- core REST ----------------
+@app.get("/api/devices/topics")
+def list_device_topics():
+    """MQTT topic contract for every known switch device, for external
+    controllers (e.g. MCP servers) that publish commands directly.
+
+    Command topic:  {base}/indoor/switches/{id}      payload: bitmask string,
+                    rightmost char = switch 1 (LSB), e.g. "0011" = switches 1-2 on
+    Feedback topic: {base}/indoor/switches/{id}/status  payload from device,
+                    e.g. "online, 0011" (~1 Hz heartbeat; read it to verify actuation)
+    """
+    return {
+        "base_topic": bridge.base,
+        "command_topic_template": "{base}/indoor/switches/{id}",
+        "feedback_topic_template": "{base}/indoor/switches/{id}/status",
+        "devices": [
+            {
+                **_dev_payload(d),
+                "command_topic": f"{bridge.base}/indoor/switches/{d['id']}",
+                "feedback_topic": f"{bridge.base}/indoor/switches/{d['id']}/status",
+            }
+            for d in devices
+        ],
+    }
+
+
 @app.get("/api/health")
 def health():
     return {
