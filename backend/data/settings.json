@@ -1,0 +1,20 @@
+{
+  "features": {
+    "cctv": true,
+    "switches": true,
+    "alarm": true,
+    "climate": true,
+    "energy": false
+  },
+  "mqtt": {
+    "broker_host": "localhost",
+    "broker_port": 1883,
+    "base_topic": "smarthome"
+  },
+  "location": {
+    "latitude": 37.7749,
+    "longitude": -122.4194,
+    "label": "San Francisco, CA"
+  },
+  "weather_interval_seconds": 300
+}
